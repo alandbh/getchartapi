@@ -22,18 +22,24 @@ exports.generateChartImage = functions
 
             const page = await browser.newPage();
             await page.goto(url, { waitUntil: "networkidle0" });
+            //wait 1 second to ensure the chart is fully rendered
+            // await page.waitForTimeout(1000);
             await page.waitForSelector("#heuristic-chart svg");
 
             const svgHTML = await page.$eval("#heuristic-chart svg", (svg) => {
                 const clone = svg.cloneNode(true);
-                const bbox = svg.getBBox();
+                // const bbox = svg.getBBox();
 
-                clone.setAttribute("width", bbox.width * 3);
-                clone.setAttribute("height", bbox.height * 3);
-                clone.setAttribute(
-                    "viewBox",
-                    `0 0 ${bbox.width} ${bbox.height}`
-                );
+                const width = svg.getAttribute("width");
+                const height = svg.getAttribute("height");
+
+                // Obter o atributo width e height originais do SVG
+
+                // console.log({ bbox });
+
+                clone.setAttribute("width", width * 3);
+                clone.setAttribute("height", height * 3);
+                clone.setAttribute("viewBox", `0 0 ${width} ${height}`);
                 clone.removeAttribute("style");
 
                 return clone.outerHTML;
